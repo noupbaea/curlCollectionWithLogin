@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Curl Collection</title>
+<link rel="stylesheet" href="/assets/curls.css">
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt="Curl Collection logo"><h1>Curl Collection</h1></a>
+    <nav class="site-nav"><a href="/quiz">Quiz</a><a href="/browse">Browse</a><a href="/saved" id="saved-link">Saved</a><a href="/login" id="auth-link">Sign in</a></nav>
+  </header>
+  <main class="site-main">
+    <section class="intro">
+      <h2 id="form-title">Sign in</h2>
+      <p>Save product recommendations to your account.</p>
+    </section>
+    <form class="account-panel" id="auth-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+      </div>
+      <div class="account-actions">
+        <button id="submit-button" type="submit">Sign in</button>
+        <button id="mode-button" class="link-button" type="button">Create an account</button>
+      </div>
+      <p class="account-message" id="message" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer>Powered by <a href="https://blackhairapi.com" target="_blank" rel="noopener noreferrer">www.blackhairapi.com</a></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/auth.js"></script>
+<script src="/assets/login.js"></script>
+</body>
+</html>

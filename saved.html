@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved products — Curl Collection</title>
+<link rel="stylesheet" href="/assets/curls.css">
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt="Curl Collection logo"><h1>Curl Collection</h1></a>
+    <nav class="site-nav"><a href="/quiz">Quiz</a><a href="/browse">Browse</a><a href="/saved" id="saved-link" class="active">Saved</a><a href="/login" id="auth-link">Sign in</a></nav>
+  </header>
+  <main class="site-main">
+    <section class="intro">
+      <h2>Saved products</h2>
+      <p>Recommendations you saved for future reference.</p>
+    </section>
+    <p class="account-message" id="saved-status" role="status" aria-live="polite">Loading saved products…</p>
+    <ol class="results-list saved-list" id="saved-results"></ol>
+  </main>
+  <footer>Powered by <a href="https://blackhairapi.com" target="_blank" rel="noopener noreferrer">www.blackhairapi.com</a></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/auth.js"></script>
+<script src="/assets/saved.js"></script>
+</body>
+</html>
