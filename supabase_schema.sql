@@ -9,6 +9,9 @@ create table if not exists public.saved_products (
 
 alter table public.saved_products enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.saved_products to authenticated;
+
 drop policy if exists "Users can read their saved products" on public.saved_products;
 drop policy if exists "Users can save their own products" on public.saved_products;
 drop policy if exists "Users can update their own saved products" on public.saved_products;
