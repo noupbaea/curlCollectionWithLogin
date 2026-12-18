@@ -184,7 +184,8 @@ footer a{color:var(--ink);text-decoration:underline}
 .account-message{margin-top:16px;min-height:24px;color:var(--muted)}
 .saved-list{margin-top:36px}
 .saved-list>li{position:relative}
-.saved-list .remove-saved{margin-top:12px}
+.saved-list .r-buy{margin-top:15px}
+.saved-list .remove-saved{margin-top:15px}
 .saved-list .r-buy+.remove-saved{display:inline-block;margin:0 0 0 60px}
 .account-nav-status{font-size:14px;color:var(--muted)}
 @media(max-width:900px){
