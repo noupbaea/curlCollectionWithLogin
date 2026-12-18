@@ -14,6 +14,7 @@
   </header>
   <main class="site-main">
     <section class="intro"><h2>Browse</h2></section>
+    <p class="account-message" id="browse-status" role="status" aria-live="polite" hidden></p>
     <div class="browse-layout">
       <aside class="filters" id="filters"><!-- filled by JS --></aside>
       <div class="browse-results" id="results"><div class="empty">Loading products…</div></div>
@@ -30,7 +31,6 @@ const AVOID = [["no_sulphates","Sulphates"],["no_silicones","Silicones"],["no_pa
 const state = { hair_type: null, porosity: null, concerns: new Set(), categories: new Set(), any: true, budget: "", currency: "USD", avoid: new Set() };
 const $el = id => document.getElementById(id);
 const safe = u => /^https?:\/\//i.test(u || "") ? u : null;
-let browseLoggedIn = false;
 let browseSavedIds = new Set();
 
 function buildFilters() {
@@ -194,7 +194,8 @@ function card(r) {
     menu.classList.remove("open");
     menuButton.setAttribute("aria-expanded", "false");
     try {
-      if (!browseLoggedIn) {
+      const user = await CurlAuth.getUser();
+      if (!user) {
         location.href = "/login?next=%2Fbrowse";
         return;
       }
@@ -232,15 +233,16 @@ buildFilters();
 <script src="/assets/auth.js"></script>
 <script>
 (async () => {
+  const status = document.getElementById("browse-status");
   try {
     const user = await CurlAuth.getUser();
-    browseLoggedIn = Boolean(user);
     if (user) {
       const products = await CurlAuth.listSavedProducts();
       browseSavedIds = new Set(products.map(record => String(record.product_id)));
     }
   } catch (error) {
-    browseLoggedIn = false;
+    status.hidden = false;
+    status.textContent = `Could not load saved product status: ${error.message || "Unknown error"}`;
   }
   run();
 })();
