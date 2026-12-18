@@ -2,6 +2,21 @@ const status = document.getElementById("saved-status");
 const results = document.getElementById("saved-results");
 const safeUrl = value => /^https?:\/\//i.test(value || "") ? value : null;
 
+function showEmptyState() {
+  status.textContent = "No products saved. ";
+  const browseLink = document.createElement("a");
+  browseLink.href = "/browse";
+  browseLink.textContent = "Explore products";
+  browseLink.style.textDecoration = "underline";
+  status.appendChild(browseLink);
+  status.appendChild(document.createTextNode("?"));
+}
+
+function isPermissionDenied(error) {
+  return error?.code === "42501"
+    || /permission denied|not authorized|row-level security/i.test(error?.message || "");
+}
+
 function renderSavedProduct(record) {
   const product = record.product || {};
   const item = document.createElement("li");
@@ -43,7 +58,7 @@ function renderSavedProduct(record) {
     try {
       await CurlAuth.removeSavedProduct(record.product_id);
       item.remove();
-      if (!results.children.length) status.textContent = "You have no saved products yet.";
+      if (!results.children.length) showEmptyState();
     } catch (error) {
       status.textContent = error.message || "Could not remove this product.";
       remove.disabled = false;
@@ -64,9 +79,11 @@ function renderSavedProduct(record) {
       return;
     }
     const products = await CurlAuth.listSavedProducts();
-    status.textContent = products.length ? "" : "You have no saved products yet.";
+    if (!products.length) showEmptyState();
+    else status.textContent = "";
     products.forEach(product => results.appendChild(renderSavedProduct(product)));
   } catch (error) {
-    status.textContent = error.message || "Could not load saved products.";
+    if (isPermissionDenied(error)) showEmptyState();
+    else status.textContent = error.message || "Could not load saved products.";
   }
 })();
