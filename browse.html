@@ -30,6 +30,8 @@ const AVOID = [["no_sulphates","Sulphates"],["no_silicones","Silicones"],["no_pa
 const state = { hair_type: null, porosity: null, concerns: new Set(), categories: new Set(), any: true, budget: "", currency: "USD", avoid: new Set() };
 const $el = id => document.getElementById(id);
 const safe = u => /^https?:\/\//i.test(u || "") ? u : null;
+let browseLoggedIn = false;
+let browseSavedIds = new Set();
 
 function buildFilters() {
   const f = $el("filters");
@@ -164,7 +166,40 @@ function card(r) {
   const desc = document.createElement("p"); desc.className = "pdesc"; desc.textContent = (r.description || "").slice(0, 80) + ((r.description||"").length > 80 ? "…" : "");
   const price = document.createElement("p"); price.className = "pprice"; price.textContent = r.price || "";
   const brand = document.createElement("p"); brand.className = "ptag"; brand.textContent = r.brand || "";
-  c.append(img, name, desc, price, brand);
+  const saveRow = document.createElement("div"); saveRow.className = "save-row";
+  const saveButton = document.createElement("button"); saveButton.type = "button"; saveButton.className = "save-button";
+  const saveMessage = document.createElement("span"); saveMessage.className = "save-message";
+  const syncSaveButton = () => {
+    saveButton.textContent = browseSavedIds.has(String(r.id)) ? "Saved - remove" : (browseLoggedIn ? "Save for later" : "Sign in to save");
+  };
+  syncSaveButton();
+  saveButton.addEventListener("click", async () => {
+    saveButton.disabled = true;
+    saveMessage.textContent = "";
+    try {
+      if (!browseLoggedIn) {
+        location.href = "/login?next=%2Fbrowse";
+        return;
+      }
+      if (!r.id) throw new Error("This product has no ID and cannot be saved.");
+      if (browseSavedIds.has(String(r.id))) {
+        await CurlAuth.removeSavedProduct(r.id);
+        browseSavedIds.delete(String(r.id));
+        saveMessage.textContent = "Removed from saved products.";
+      } else {
+        await CurlAuth.saveProduct(r);
+        browseSavedIds.add(String(r.id));
+        saveMessage.textContent = "Saved for future reference.";
+      }
+      syncSaveButton();
+    } catch (error) {
+      saveMessage.textContent = error.message || "Could not update saved products.";
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+  saveRow.append(saveButton, saveMessage);
+  c.append(img, name, desc, price, brand, saveRow);
   return c;
 }
 
@@ -173,5 +208,20 @@ run();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/auth.js"></script>
+<script>
+(async () => {
+  try {
+    const user = await CurlAuth.getUser();
+    browseLoggedIn = Boolean(user);
+    if (user) {
+      const products = await CurlAuth.listSavedProducts();
+      browseSavedIds = new Set(products.map(record => String(record.product_id)));
+    }
+  } catch (error) {
+    browseLoggedIn = false;
+  }
+  run();
+})();
+</script>
 </body>
 </html>
