@@ -9,6 +9,12 @@ function showEmptyState() {
   browseLink.textContent = "Explore products";
   browseLink.style.textDecoration = "underline";
   status.appendChild(browseLink);
+  status.appendChild(document.createTextNode(" or "));
+  const quizLink = document.createElement("a");
+  quizLink.href = "/quiz";
+  quizLink.textContent = "receive recommendations";
+  quizLink.style.textDecoration = "underline";
+  status.appendChild(quizLink);
   status.appendChild(document.createTextNode("?"));
 }
 
