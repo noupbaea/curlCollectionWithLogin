@@ -138,12 +138,22 @@ footer a{color:var(--ink);text-decoration:underline}
 .filter-group select[aria-label="Currency"]{display:block;width:64px;border:1px solid var(--muted);border-radius:6px;height:30px;padding:0 6px;font:inherit;font-size:14px;color:var(--ink);background:#fff;margin-top:6px}
 .filter-group select:focus,input:focus{outline:2px solid var(--accent)}
 .browse-results{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;align-content:start}
-.product-card{display:flex;flex-direction:column}
+.product-card{display:flex;flex-direction:column;position:relative}
+.product-image{position:relative}
 .product-card img{width:100%;height:160px;object-fit:cover;background:var(--panel);display:block}
-.product-card .pname{margin:10px 0 0;font-size:14px;font-weight:700;line-height:1.25}
+.pname-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:10px}
+.product-card .pname{margin:0;font-size:14px;font-weight:700;line-height:1.25}
 .product-card .pdesc{margin:2px 0 0;font-size:11px;color:var(--ink)}
 .product-card .pprice{margin:6px 0 0;font-size:12px;color:var(--ink)}
 .product-card .ptag{font-size:11px;color:var(--accent);margin-top:2px}
+.product-menu{position:relative;flex:none}
+.product-menu-button{border:0;background:transparent;color:var(--ink);font-size:18px;line-height:1;padding:0 2px 4px;cursor:pointer;letter-spacing:1px}
+.product-menu-popup{display:none;position:absolute;z-index:30;right:0;top:22px;min-width:120px;border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 6px 18px rgba(36,17,0,.16);padding:4px}
+.product-menu-popup.open{display:block}
+.product-menu-popup button{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:8px 10px;cursor:pointer}
+.product-menu-popup button:hover{background:var(--panel)}
+.product-save-message{display:none;position:absolute;left:10px;right:10px;bottom:10px;border-radius:8px;background:rgba(36,17,0,.88);color:#fff;padding:8px 10px;font-size:12px;text-align:center}
+.product-save-message.show{display:block}
 .empty{grid-column:1/-1;color:var(--muted);padding:40px;text-align:center}
 
 /* Results page */

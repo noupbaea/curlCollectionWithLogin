@@ -157,25 +157,42 @@ async function run() {
 
 function card(r) {
   const c = document.createElement("article"); c.className = "product-card";
+  const imageWrap = document.createElement("div"); imageWrap.className = "product-image";
   const img = document.createElement("img");
   const u = safe(r.image);
   img.alt = "";
   if (u) { img.src = u; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; }
   else img.style.background = "#d9d9d9";
+  const saveMessage = document.createElement("div"); saveMessage.className = "product-save-message";
+  imageWrap.append(img, saveMessage);
+  const nameRow = document.createElement("div"); nameRow.className = "pname-row";
   const name = document.createElement("h3"); name.className = "pname"; name.textContent = r.name || "Unnamed product";
+  const menuWrap = document.createElement("div"); menuWrap.className = "product-menu";
+  const menuButton = document.createElement("button");
+  menuButton.type = "button";
+  menuButton.className = "product-menu-button";
+  menuButton.textContent = "•••";
+  menuButton.setAttribute("aria-label", "Product options");
+  menuButton.setAttribute("aria-expanded", "false");
+  const menu = document.createElement("div"); menu.className = "product-menu-popup";
+  const menuAction = document.createElement("button");
+  menuAction.type = "button";
+  menuAction.textContent = browseSavedIds.has(String(r.id)) ? "Remove saved" : "Save product";
+  menu.appendChild(menuAction);
+  menuWrap.append(menuButton, menu);
+  nameRow.append(name, menuWrap);
   const desc = document.createElement("p"); desc.className = "pdesc"; desc.textContent = (r.description || "").slice(0, 80) + ((r.description||"").length > 80 ? "…" : "");
   const price = document.createElement("p"); price.className = "pprice"; price.textContent = r.price || "";
   const brand = document.createElement("p"); brand.className = "ptag"; brand.textContent = r.brand || "";
-  const saveRow = document.createElement("div"); saveRow.className = "save-row";
-  const saveButton = document.createElement("button"); saveButton.type = "button"; saveButton.className = "save-button";
-  const saveMessage = document.createElement("span"); saveMessage.className = "save-message";
-  const syncSaveButton = () => {
-    saveButton.textContent = browseSavedIds.has(String(r.id)) ? "Saved - remove" : (browseLoggedIn ? "Save for later" : "Sign in to save");
-  };
-  syncSaveButton();
-  saveButton.addEventListener("click", async () => {
-    saveButton.disabled = true;
-    saveMessage.textContent = "";
+
+  menuButton.addEventListener("click", event => {
+    event.stopPropagation();
+    const open = menu.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  menuAction.addEventListener("click", async () => {
+    menu.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
     try {
       if (!browseLoggedIn) {
         location.href = "/login?next=%2Fbrowse";
@@ -185,26 +202,31 @@ function card(r) {
       if (browseSavedIds.has(String(r.id))) {
         await CurlAuth.removeSavedProduct(r.id);
         browseSavedIds.delete(String(r.id));
-        saveMessage.textContent = "Removed from saved products.";
+        menuAction.textContent = "Save product";
+        saveMessage.textContent = "Removed successfully";
       } else {
         await CurlAuth.saveProduct(r);
         browseSavedIds.add(String(r.id));
-        saveMessage.textContent = "Saved for future reference.";
+        menuAction.textContent = "Remove saved";
+        saveMessage.textContent = "saved successfully";
       }
-      syncSaveButton();
+      saveMessage.classList.add("show");
+      setTimeout(() => saveMessage.classList.remove("show"), 2500);
     } catch (error) {
       saveMessage.textContent = error.message || "Could not update saved products.";
-    } finally {
-      saveButton.disabled = false;
+      saveMessage.classList.add("show");
     }
   });
-  saveRow.append(saveButton, saveMessage);
-  c.append(img, name, desc, price, brand, saveRow);
+  c.append(imageWrap, nameRow, desc, price, brand);
   return c;
 }
 
+document.addEventListener("click", () => {
+  document.querySelectorAll(".product-menu-popup.open").forEach(menu => menu.classList.remove("open"));
+  document.querySelectorAll(".product-menu-button[aria-expanded='true']").forEach(button => button.setAttribute("aria-expanded", "false"));
+});
+
 buildFilters();
-run();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/auth.js"></script>
