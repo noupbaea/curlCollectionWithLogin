@@ -147,7 +147,7 @@ footer a{color:var(--ink);text-decoration:underline}
 .product-card .pprice{margin:6px 0 0;font-size:12px;color:var(--ink)}
 .product-card .ptag{font-size:11px;color:var(--accent);margin-top:2px}
 .product-menu{position:relative;flex:none}
-.product-menu-button{border:0;background:transparent;color:var(--ink);font-size:18px;line-height:1;padding:0 2px 4px;cursor:pointer;letter-spacing:1px}
+.product-menu-button{border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1;padding:0 3px 4px;cursor:pointer}
 .product-menu-popup{display:none;position:absolute;z-index:30;right:0;top:22px;min-width:120px;border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 6px 18px rgba(36,17,0,.16);padding:4px}
 .product-menu-popup.open{display:block}
 .product-menu-popup button{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:8px 10px;cursor:pointer}
