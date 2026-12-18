@@ -106,6 +106,14 @@ class Handler(BaseHTTPRequestHandler):
             return {"error": "SUPABASE_ANON_KEY must be a Supabase publishable or legacy anon key."}
         return {"supabaseUrl": url, "supabaseAnonKey": key}
 
+    @staticmethod
+    def product_service_error(error):
+        if error.status in (401, 403):
+            return "The product API key is missing or invalid. Check BHA_API_KEY in Render."
+        if error.status == 429:
+            return "The product API rate limit has been reached. Try again later."
+        return "The product service is unavailable. Try again later."
+
     def do_POST(self):
         if self.path not in ("/api/recommend", "/api/browse"):
             return self.reply(404, {"error": "Not found."})
@@ -141,8 +149,7 @@ class Handler(BaseHTTPRequestHandler):
                               bool(d.get("no_silicones")), bool(d.get("no_parabens")), 6)
             self.reply(200, out)
         except m.ApiError as e:
-            msg = "The product service is busy. Try again later." if e.status in (401, 403, 429) else "The product service is unavailable."
-            self.reply(502, {"error": msg})
+            self.reply(502, {"error": self.product_service_error(e)})
 
     def do_browse(self, d):
         try:
@@ -166,8 +173,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, TypeError):
             return self.reply(400, {"error": "Bad request."})
         except m.ApiError as e:
-            msg = "The product service is busy. Try again later." if e.status in (401, 403, 429) else "The product service is unavailable."
-            self.reply(502, {"error": msg})
+            self.reply(502, {"error": self.product_service_error(e)})
 
     def log_message(self, *a):
         pass
